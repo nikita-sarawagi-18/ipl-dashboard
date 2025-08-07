@@ -1,46 +1,197 @@
-# Getting Started with Create React App
+# IPL 2024 Dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A responsive, real-time IPL T20 cricket dashboard built with Next.js, TypeScript, and Tailwind CSS. This application displays live match information, points table, and complete match schedule with a mobile-first design.
 
-## Available Scripts
+## ✨ Features
 
-In the project directory, you can run:
+- **Live Match Updates**: Real-time display of ongoing matches with scores and overs
+- **Upcoming Matches**: Clear view of scheduled matches with dates, times, and venues
+- **Points Table**: Interactive league standings with team performance metrics
+- **Complete Schedule**: Filterable match schedule with status indicators
+- **Mobile-First Design**: Responsive layout optimized for all devices
+- **Auto-Refresh**: Updates every 5 minutes during live matches
+- **Modern UI**: Clean interface inspired by ESPN Cricinfo
 
-### `npm start`
+## 🚀 Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- **Frontend**: Next.js 14, React 18, TypeScript
+- **Styling**: Tailwind CSS with custom animations
+- **Icons**: Lucide React
+- **Data Fetching**: Custom API routes with caching
+- **Build Tools**: SWC, PostCSS, Autoprefixer
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## 📱 Responsive Design
 
-### `npm test`
+The dashboard is built with a mobile-first approach, featuring:
+- Collapsible navigation tabs
+- Responsive grid layouts
+- Touch-friendly interface elements
+- Optimized typography scales
+- Smooth animations and transitions
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 🔧 Installation & Setup
 
-### `npm run build`
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd ipl-dashboard
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+3. **Run the development server**
+   ```bash
+   npm run dev
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+4. **Open your browser**
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-### `npm run eject`
+## 📊 Data Architecture
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### Data Sources
+Currently using structured dummy data that mirrors real IPL statistics. The application is designed to easily integrate with actual data sources.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### API Endpoints
+- `GET /api/scrape` - Fetches latest IPL data with caching
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+### Data Types
+```typescript
+interface Match {
+  id: string;
+  homeTeam: Team;
+  awayTeam: Team;
+  date: string;
+  time: string;
+  venue: string;
+  status: 'upcoming' | 'live' | 'completed';
+  result?: string;
+  liveScore?: LiveScore;
+}
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+interface PointsTableEntry {
+  position: number;
+  team: Team;
+  played: number;
+  won: number;
+  lost: number;
+  points: number;
+  netRunRate: number;
+  recent: string[];
+}
+```
 
-## Learn More
+## 🔄 Scraping Methodology
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Current Implementation
+The application uses structured dummy data for demonstration purposes. This approach was chosen due to:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **CORS Restrictions**: Client-side requests to iplt20.com are blocked
+- **Dynamic Content**: The website uses JavaScript to load content dynamically
+- **Rate Limiting**: Need to implement respectful scraping practices
+- **Reliability**: Dummy data ensures consistent functionality
+
+### Production Scraping Approach
+For real-world implementation, recommended approach:
+
+```javascript
+// Using Puppeteer for dynamic content
+const puppeteer = require('puppeteer');
+
+async function scrapeIPLData() {
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+  
+  // Points table
+  await page.goto('https://www.iplt20.com/points-table');
+  const pointsData = await page.evaluate(() => {
+    // Extract table data from DOM
+  });
+  
+  // Live matches
+  await page.goto('https://www.iplt20.com/matches');
+  const matchData = await page.evaluate(() => {
+    // Extract match information
+  });
+  
+  await browser.close();
+  return { pointsData, matchData };
+}
+```
+
+### Challenges Addressed
+- **Dynamic Loading**: Using browser automation (Puppeteer/Playwright)
+- **Rate Limiting**: Implementing request delays and caching
+- **Data Consistency**: Structured data validation
+- **Error Handling**: Fallback to cached data on failures
+- **Real-time Updates**: WebSocket integration for live scores
+
+## 🎨 Design System
+
+### Color Palette
+- **Primary Blue**: `#1e40af` (IPL Brand Blue)
+- **Secondary Orange**: `#ea580c` (IPL Brand Orange)
+- **Accent Gold**: `#d97706` (Trophy/Winners)
+
+### Typography
+- **Headings**: Inter/System fonts, bold weights
+- **Body**: Optimized for readability across devices
+- **Numbers**: Monospace for scores and statistics
+
+## 📱 Mobile Experience
+
+### Navigation
+- Horizontal scroll tabs for small screens
+- Collapsible sections for better space usage
+- Touch-optimized button sizes (44px minimum)
+
+### Layout Adaptations
+- **Desktop**: Multi-column layouts with detailed views
+- **Tablet**: Hybrid layouts with selective information hiding
+- **Mobile**: Single-column stack with essential information
+
+## 🔧 Development
+
+### Available Scripts
+```bash
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run start    # Start production server
+npm run lint     # Run ESLint checks
+```
+
+### File Structure
+```
+src/
+├── components/          # React components
+│   ├── Header.tsx      # Navigation component
+│   ├── LiveMatch.tsx   # Live match display
+│   ├── PointsTable.tsx # League standings
+│   ├── Schedule.tsx    # Match schedule
+│   ├── Loading.tsx     # Loading states
+│   └── Error.tsx       # Error handling
+├── types/              # TypeScript definitions
+│   └── ipl.ts         # IPL data types
+├── utils/              # Utility functions
+│   └── dummyData.ts   # Sample data generation
+└── styles/             # CSS files
+
+pages/
+├── api/               # API routes
+│   └── scrape.ts     # Data fetching endpoint
+├── _app.tsx          # App wrapper
+└── index.tsx         # Main dashboard page
+```
+
+## 🚀 Deployment
+
+### Vercel (Recommended)
+```bash
+npm install -g vercel
+vercel --prod
+```
+
+Built with ❤️ for cricket fans everywhere!
